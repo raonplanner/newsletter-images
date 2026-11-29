@@ -1,0 +1,44 @@
+name: 블로그 릴스 제작
+
+on:
+  push:
+    paths:
+      - "blog/*/reel.json"
+  workflow_dispatch:
+    inputs:
+      ymd:
+        description: "날짜 YYYYMMDD (비우면 오늘)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: blog-reel
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 도구 설치
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          python3 -m pip install -q pillow numpy
+      - name: 릴스 제작
+        env:
+          YMD: ${{ github.event.inputs.ymd }}
+        run: python3 -I tools/blog_reel.py . $YMD
+      - name: 결과 저장
+        run: |
+          if [ -n "$(git status --porcelain social)" ]; then
+            git config user.name "blog-reel"
+            git config user.email "actions@users.noreply.github.com"
+            git add social
+            git commit -m "블로그 릴스 대기열 추가"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

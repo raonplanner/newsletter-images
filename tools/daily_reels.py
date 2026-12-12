@@ -31,7 +31,8 @@ def slot(h):
     t=base+dt.timedelta(hours=h); m=(t.minute+2)//5*5; t=t.replace(minute=0)+dt.timedelta(minutes=m)
     if wd<5 and dt.time(16,5)<=t.time()<=dt.time(17,35): t=t.replace(hour=17,minute=40)
     return t
-slots=[slot(0),slot(2)]  # 하루 2개: 일몰, 일몰+2시간
+slots=[slot(0)]  # 평일 하루 1개: 일몰 슬롯(평일 16:05~17:35면 17:40) — 2026-12-12 사용자 조건 '평일에 한 개만'
+if wd>=5: print("주말(토·일)은 게시하지 않음 -> 종료"); sys.exit(0)
 def yahoo(sym):
     if os.environ.get('YAHOO_MOCK'):  # 시험용
         return [(dt.date.fromisoformat(a),b) for a,b in json.load(open(os.environ['YAHOO_MOCK']))[sym]]
@@ -82,6 +83,7 @@ pick=lambda k,off=0: bank[k][((((n-2)//4)*2+n%2)%len(bank[k])) if k=="worker" el
 WK=(n//2)%2==1  # 2번째 슬롯: 의사·의료인 코너와 직장인 직종 코너 번갈아
 plan=[(["tax","pension","check","pension"][n%4],None),("worker" if WK else ("doctor" if AB=="A" else "medic"),None)]  # 일몰: 세금·연금·가입자점검 순환(해외경제·생명보험 코너 제외), 일몰+2h: 직종 코너
 if wd in (1,4): plan[0]=("fire",None)
+plan=[plan[0] if (wd in (1,4) or (n//4)%2==0) else plan[1]]  # 하루 1개: 화·금 화재보험, 그 외는 4일씩 세금·연금·가입자점검 / 직종 코너 교대
 reels=[]; log=[f"구성: {AB}\n{today} ({'월화수목금토일'[wd]}) 일몰 {ss:%H:%M}. GitHub Actions 자동 제작(tools/daily_reels.py)."]
 fb=False
 for k,_ in plan:

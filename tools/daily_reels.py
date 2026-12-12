@@ -96,7 +96,8 @@ for k,_ in plan:
         k="pension"; fb=True
     off=3 if k=="fire" and wd==4 else (1 if fb else 0)
     fb=False
-    it=pick(k,off); reels.append((it["label"],)+topic_reel(it)); log.append(f"{it['label']}: {it['q']}")
+    it=bank["fire"][((n-wd)//7*2+(1 if wd==4 else 0))%len(bank["fire"])] if k=="fire" else pick(k,off)  # 화재보험: 주마다 화·금 다른 소재
+    reels.append((it["label"],)+topic_reel(it)); log.append(f"{it['label']}: {it['q']}")
 queue=[]
 JOB_DAYS=(dt.date(2026,11,17),dt.date(2026,11,18),dt.date(2026,11,19),dt.date(2026,11,20))  # 11/21(토) 직업설명회 직전: 아침·낮 슬롯을 직업설명회 릴스로(우선)
 JOB_CAP=("📍대전 | 메트라이프금융서비스 직업설명회\n11/21(토) 오전 10:30, 직접 들어보세요.\n막연하게 모르는 것보다, 한 번 참석해 들어보는 것이 인생의 전환점이 될 수 있습니다.\n\n"

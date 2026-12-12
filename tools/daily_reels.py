@@ -11,7 +11,9 @@ here=os.path.dirname(os.path.abspath(__file__))
 sp=importlib.util.spec_from_file_location("rs",os.path.join(here,"reel_scenes.py")); rs=importlib.util.module_from_spec(sp); sp.loader.exec_module(rs)
 KST=dt.timezone(dt.timedelta(hours=9)); now=dt.datetime.now(KST); today=now.date(); ymd=today.strftime("%Y%m%d")
 out=os.path.join("/tmp/dry" if os.environ.get("DAILY_DRY") else os.path.join(repo,"social"),ymd); os.makedirs(out,exist_ok=True)
-if os.path.exists(os.path.join(out,"queue.json")): print("이미 오늘 대기열이 있음 -> 종료"); sys.exit(0)
+_qf=os.path.join(out,"queue.json")
+prev=json.load(open(_qf,encoding="utf8")) if os.path.exists(_qf) else []  # 블로그 릴스(blog1) 등 먼저 들어온 항목은 유지
+if any(str(x.get("id","")).startswith(("post","event","promo")) for x in prev): print("이미 오늘 코너 릴스 대기열이 있음 -> 종료"); sys.exit(0)
 bank=json.load(open(os.path.join(here,"reel_bank.json"),encoding="utf8"))
 RAW="https://raw.githubusercontent.com/raonplanner/newsletter-images/main/social/%s/post%d.mp4"
 def sunrise(d,lat=36.35,lon=127.38,sign=-1):
@@ -135,6 +137,7 @@ if wd==5 and today>=dt.date(2026,11,28):  # 토요일 21:05 직업설명회 릴�
          "#대전서구 #대전유성구 #보험설계사 #채용 #취업")
     queue.append({"id":"promo","time":today.strftime("%Y-%m-%dT21:05:00+09:00"),"type":"REELS","media":["https://raw.githubusercontent.com/raonplanner/newsletter-images/main/social/%s/promo.mp4"%ymd],"caption":cap})
     log.append("슬롯 21:05 promo = 직업설명회")
+queue=prev+queue
 json.dump(queue,open(os.path.join(out,"queue.json"),"w",encoding="utf8"),ensure_ascii=False,indent=1)
 open(os.path.join(out,"log.txt"),"w",encoding="utf8").write("\n".join(log)+f"\n다음 구성: {'B' if AB=='A' else 'A'}\n")
 print("\n".join(log))

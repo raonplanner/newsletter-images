@@ -31,7 +31,7 @@ jobs:
       - name: 릴스 제작
         env:
           YMD: ${{ github.event.inputs.ymd }}
-        run: python3 -I tools/blog_reel.py . $YMD
+        run: python3 tools/blog_reel.py . $YMD
       - name: 결과 저장
         run: |
           if [ -n "$(git status --porcelain social)" ]; then
